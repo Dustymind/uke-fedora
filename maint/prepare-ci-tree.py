@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Point the builder's package lock at the kernel release the spec builds.
 
-`build-rootfs.sh` resolves the kernel RPM by the NEVRA pinned in
-`configs/package-lock.json`, so a lock that lags the spec fails the rootfs
-stage after the whole kernel has been compiled.  That one copy is all this
-script does now.
+The builders resolve the kernel RPM by the NEVRA pinned in
+`configs/package-lock.json` rather than by whatever the build produced, so a
+lock that lags the spec names a file that does not exist.  `824021e` moved that
+comparison into `src/image/build-kernel-rpms.sh`, ahead of the compile, so the
+run now stops in its first minute instead of at the rootfs stage.  Copying the
+release is all this script does now.
 
 It used to assert product settings after a submodule bump - the OEM firmware
 count, the OEM data RPM in the primary transaction, zram sizing, the VA-API

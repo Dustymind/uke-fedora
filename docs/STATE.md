@@ -378,9 +378,12 @@ single open, and its SIGTERM handler cannot break the blocking read, so
 The kernel spec now says release `107`, so this head no longer collides with
 `ci-44209941663`. The builder used to pin the kernel NEVRA separately in
 `configs/package-lock.json`; `maint/prepare-ci-tree.py` now copies the release
-out of the spec into that lock, because `build-rootfs.sh` resolves the kernel
-RPM by that NEVRA and a lagging lock fails the rootfs stage only after the
-whole kernel has compiled. The changelog entry records the four changes in
+out of the spec into that lock, because the builders resolve the kernel RPM by
+that NEVRA rather than by whatever the build produced, so a lagging lock names
+a file that does not exist. At the time only `build-rootfs.sh` compared the
+two, and that runs after the kernel has compiled; `824021e` moved the
+comparison into `src/image/build-kernel-rpms.sh`, ahead of the compile, so the
+run now stops in its first minute instead. The changelog entry records the four changes in
 this release: the standalone keyboard overlay, the native ABL patch re-anchor,
 and the two upstream Nanosic fixes.
 
